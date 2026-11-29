@@ -1,0 +1,195 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  html,
+  body,
+  #root {
+    margin: 0;
+    padding: 0;
+    width: 100%;
+    height: 100%;
+    overscroll-behavior: none;
+  }
+}
+
+/* Warm aged kraft scrollbar inside vintage parchment modals */
+.craft-scroll::-webkit-scrollbar {
+  width: 6px;
+  height: 6px;
+}
+.craft-scroll::-webkit-scrollbar-track {
+  background: rgba(59, 34, 18, 0.08);
+  border-radius: 9999px;
+}
+.craft-scroll::-webkit-scrollbar-thumb {
+  background: rgba(59, 34, 18, 0.38);
+  border-radius: 9999px;
+}
+.craft-scroll::-webkit-scrollbar-thumb:hover {
+  background: rgba(59, 34, 18, 0.58);
+}
+
+/* Softly clips scrolled modal content strictly inside the vintage paper margin lines */
+.paper-inner-scroll {
+  -webkit-mask-image: linear-gradient(
+    to bottom,
+    transparent 0px,
+    #000 10px,
+    #000 calc(100% - 10px),
+    transparent 100%
+  );
+  mask-image: linear-gradient(
+    to bottom,
+    transparent 0px,
+    #000 10px,
+    #000 calc(100% - 10px),
+    transparent 100%
+  );
+}
+
+/* =======================================================================
+   1. VIRAK'S WORLD OUTER HUD & 3D MARKER STYLES
+   ======================================================================= */
+.paper-texture {
+  background-color: #faf3e4;
+  background-image:
+    radial-gradient(#d9c3a9 0.75px, transparent 0.75px),
+    radial-gradient(#d9c3a9 0.75px, #faf3e4 0.75px);
+  background-size: 28px 28px;
+  background-position: 0 0, 14px 14px;
+}
+
+.craft-shadow {
+  box-shadow:
+    0 4px 14px -1px rgba(92, 58, 38, 0.22),
+    0 2px 5px -1px rgba(92, 58, 38, 0.15),
+    inset 0 1px 0 rgba(255, 255, 255, 0.75);
+}
+
+.craft-shadow-pressed:active {
+  box-shadow:
+    0 1px 3px rgba(92, 58, 38, 0.2),
+    inset 0 2px 4px rgba(92, 58, 38, 0.12);
+  transform: translateY(2px) scale(0.98);
+}
+
+.torn-paper {
+  clip-path: polygon(
+    0% 4px,
+    4px 0%,
+    calc(100% - 4px) 0%,
+    100% 4px,
+    99% calc(50% - 2px),
+    100% 50%,
+    99% calc(50% + 2px),
+    100% calc(100% - 4px),
+    calc(100% - 4px) 100%,
+    4px 100%,
+    0% calc(100% - 4px),
+    1% calc(50% + 2px),
+    0% 50%,
+    1% calc(50% - 2px)
+  );
+}
+
+.title-stroke {
+  color: #fff9ee;
+  text-shadow:
+    0 2px 0 #caa36d,
+    0 3px 0 #a97e47,
+    0 4px 8px rgba(74, 46, 22, 0.35),
+    0 0 1px rgba(110, 72, 36, 0.8);
+}
+
+.wasd-badge {
+  background-color: rgba(246, 243, 236, 0.76);
+  backdrop-filter: blur(12px);
+  border: 1.5px solid #d7cab7;
+  box-shadow:
+    0 2px 0 rgba(198, 181, 158, 0.55),
+    0 8px 20px rgba(72, 50, 32, 0.12),
+    inset 0 1px 0 rgba(255, 255, 255, 0.85);
+}
+
+.wasd-key {
+  background-color: #f3dec2;
+  color: #3b2d26;
+  border: 1px solid #d5bda0;
+  box-shadow:
+    0 2.5px 0 #c1a787,
+    0 4px 6px rgba(80, 50, 30, 0.14),
+    inset 0 1px 0 #fff9f0;
+  transition: transform 90ms ease, box-shadow 90ms ease, background-color 90ms ease;
+}
+
+.wasd-key-active {
+  background-color: #d3543a;
+  color: #fff9ee;
+  border-color: #9e3722;
+  box-shadow: 0 0 0 #9e3722, inset 0 1px 2px rgba(0, 0, 0, 0.2);
+  transform: translateY(2px);
+}
+
+/* =======================================================================
+   2. JFIF VINTAGE CRUMPLED KRAFT POSTER STYLES (Modal Popups)
+   ======================================================================= */
+.vintage-parchment-sheet {
+  background:
+    radial-gradient(ellipse at 50% 35%, rgba(244, 224, 188, 0.65) 0%, transparent 68%),
+    linear-gradient(135deg, #cfa974 0%, transparent 18%),
+    linear-gradient(225deg, #cfa974 0%, transparent 16%),
+    linear-gradient(45deg, #c9a26b 0%, transparent 18%),
+    linear-gradient(315deg, #c79f67 0%, transparent 20%),
+    linear-gradient(180deg, #e8cc9e 0%, #e2c291 52%, #dab680 100%);
+  box-shadow:
+    0 24px 54px rgba(20, 14, 8, 0.52),
+    0 8px 20px rgba(20, 14, 8, 0.32),
+    inset 0 0 36px rgba(138, 94, 45, 0.24);
+}
+
+.vintage-paper-btn {
+  background: linear-gradient(180deg, #edd5ad 0%, #dfc08e 100%);
+  color: #381f10;
+  border: 2.5px solid #381f10;
+  border-radius: 10px 12px 10px 13px;
+  box-shadow:
+    0 3px 0 #381f10,
+    0 6px 14px rgba(36, 20, 10, 0.24),
+    inset 0 1.5px 0 rgba(255, 246, 228, 0.75);
+  transition: transform 110ms ease, box-shadow 110ms ease, background 110ms ease;
+}
+.vintage-paper-btn:hover {
+  background: linear-gradient(180deg, #f3dec0 0%, #e6ca9c 100%);
+  transform: translateY(-1px);
+  box-shadow:
+    0 4px 0 #381f10,
+    0 8px 18px rgba(36, 20, 10, 0.28),
+    inset 0 1.5px 0 rgba(255, 248, 234, 0.85);
+}
+.vintage-paper-btn:active {
+  transform: translateY(2px);
+  box-shadow:
+    0 1px 0 #381f10,
+    0 2px 6px rgba(36, 20, 10, 0.2);
+}
+
+.vintage-paper-btn-dark {
+  background: #381f10;
+  color: #f4e2c1;
+  border: 2.5px solid #241208;
+  border-radius: 10px 12px 10px 13px;
+  box-shadow:
+    0 3px 0 #1b0d05,
+    0 6px 14px rgba(36, 20, 10, 0.3);
+  transition: transform 110ms ease, box-shadow 110ms ease, background 110ms ease;
+}
+.vintage-paper-btn-dark:hover {
+  background: #4b2b18;
+  transform: translateY(-1px);
+}
+.vintage-paper-btn-dark:active {
+  transform: translateY(2px);
+  box-shadow: 0 1px 0 #1b0d05;
+}

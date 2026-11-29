@@ -2,8 +2,16 @@ import { useEffect, useRef } from 'react';
 import { useFrame } from '@react-three/fiber';
 import { CapsuleCollider, RapierRigidBody, RigidBody } from '@react-three/rapier';
 import * as THREE from 'three';
-import { ActiveOverlay } from '../../types';
-import { LANDMARK_POSITIONS } from '../../data/portfolioData';
+import { ActiveOverlay } from '@shared/types/portfolio';
+import {
+  getResponsiveCameraProfile,
+  ISLAND_SAFE_RADIUS,
+  JUMP_VELOCITY,
+  LANDMARK_POSITIONS,
+  MOVE_SPEED,
+} from '@/config/world.config';
+import { useMovementKeysRef } from '@/hooks/useKeyboardControls';
+import { soundService } from '@/services/sound.service';
 
 interface ExplorerCharacterProps {
   walkTarget: [number, number, number] | null;
@@ -13,14 +21,7 @@ interface ExplorerCharacterProps {
   activeOverlay: ActiveOverlay;
   isExploring: boolean;
   hasManualWalk: boolean;
-  cameraResetSignal: number;
 }
-
-export type VirtualKeyName = 'w' | 'a' | 's' | 'd' | 'space';
-
-const ISLAND_SAFE_RADIUS = 20.2;
-const MOVE_SPEED = 7.0;
-const JUMP_VELOCITY = 6.8;
 
 const idealLookAt = new THREE.Vector3();
 const currentLookAt = new THREE.Vector3(0, 1.2, 0);
@@ -32,90 +33,6 @@ function dampAngle(current: number, target: number, lambda: number, dt: number):
   return current + diff * (1 - Math.exp(-lambda * dt));
 }
 
-interface CameraProfile {
-  fov: number;
-  exploreRadius: number;
-  exploreHeight: number;
-  homeRadius: number;
-  homeHeight: number;
-  modalScale: number;
-  followPanFactor: number;
-}
-
-/**
- * Computes aspect-ratio & viewport-aware 3D camera distances so Phone (portrait/landscape),
- * iPad/Tablet (portrait/landscape), and Desktop all frame the floating island comfortably.
- */
-function getResponsiveCameraProfile(width: number, height: number): CameraProfile {
-  const safeH = Math.max(1, height);
-  const aspect = width / safeH;
-
-  // 1. Phone Portrait (e.g. iPhone 375x812, 390x844, 430x932)
-  if (width < 640 && aspect < 0.85) {
-    const ultraTallBoost = aspect < 0.5 ? 1.08 : 1.0;
-    return {
-      fov: 50,
-      exploreRadius: 45.5 * ultraTallBoost,
-      exploreHeight: 33.5 * ultraTallBoost,
-      homeRadius: 58.0 * ultraTallBoost,
-      homeHeight: 36.5 * ultraTallBoost,
-      modalScale: 1.55,
-      followPanFactor: 0.32,
-    };
-  }
-
-  // 2. iPad / Tablet Portrait (e.g. iPad Mini/Air/Pro 744x1133, 768x1024, 820x1180, 1024x1366)
-  if (aspect < 1.0) {
-    const narrowTabletBoost = aspect < 0.72 ? 1.06 : 1.0;
-    return {
-      fov: 46,
-      exploreRadius: 39.5 * narrowTabletBoost,
-      exploreHeight: 29.0 * narrowTabletBoost,
-      homeRadius: 51.5 * narrowTabletBoost,
-      homeHeight: 32.5 * narrowTabletBoost,
-      modalScale: 1.35,
-      followPanFactor: 0.36,
-    };
-  }
-
-  // 3. Phone Landscape (compact height, e.g. 844x390)
-  if (height < 520) {
-    return {
-      fov: 44,
-      exploreRadius: 34.5,
-      exploreHeight: 25.0,
-      homeRadius: 46.0,
-      homeHeight: 29.0,
-      modalScale: 1.18,
-      followPanFactor: 0.38,
-    };
-  }
-
-  // 4. iPad / Tablet Landscape (e.g. 1024x768, 1180x820, 1194x834)
-  if (width < 1220 || aspect < 1.42) {
-    return {
-      fov: 43,
-      exploreRadius: 34.5,
-      exploreHeight: 25.2,
-      homeRadius: 46.5,
-      homeHeight: 29.2,
-      modalScale: 1.18,
-      followPanFactor: 0.4,
-    };
-  }
-
-  // 5. Desktop Widescreen
-  return {
-    fov: 40,
-    exploreRadius: 27.5,
-    exploreHeight: 20.5,
-    homeRadius: 41.5,
-    homeHeight: 26.0,
-    modalScale: 1.0,
-    followPanFactor: 0.46,
-  };
-}
-
 export function ExplorerCharacter({
   walkTarget,
   onReachTarget,
@@ -124,7 +41,6 @@ export function ExplorerCharacter({
   activeOverlay,
   isExploring,
   hasManualWalk,
-  cameraResetSignal,
 }: ExplorerCharacterProps) {
   const bodyRef = useRef<RapierRigidBody>(null);
   const visualRef = useRef<THREE.Group>(null);
@@ -135,14 +51,10 @@ export function ExplorerCharacter({
   const leftArmRef = useRef<THREE.Mesh>(null);
   const rightArmRef = useRef<THREE.Mesh>(null);
 
-  const keysRef = useRef({
-    w: false,
-    a: false,
-    s: false,
-    d: false,
-    space: false,
-  });
+  const keysRef = useMovementKeysRef();
   const walkCycleRef = useRef(0);
+  const lastStrideRef = useRef(0);
+  const wasAirborneRef = useRef(false);
   const facingAngleRef = useRef(0);
   const manualRoamRef = useRef(false);
   const stuckTimerRef = useRef(0);
@@ -158,71 +70,11 @@ export function ExplorerCharacter({
   const camPivotXRef = useRef(0);
   const camPivotZRef = useRef(0);
 
-  // Return to showcase orbit when exiting Explore Mode ("Back Home")
   useEffect(() => {
     if (!isExploring) {
       manualRoamRef.current = false;
     }
   }, [isExploring]);
-
-  // Recenter character & camera when requested
-  useEffect(() => {
-    if (cameraResetSignal > 0 && bodyRef.current) {
-      bodyRef.current.setTranslation({ x: 0, y: 0.5, z: 5.5 }, true);
-      bodyRef.current.setLinvel({ x: 0, y: 0, z: 0 }, true);
-    }
-  }, [cameraResetSignal]);
-
-  useEffect(() => {
-    const isTypingInField = (target: EventTarget | null) => {
-      if (!(target instanceof HTMLElement)) return false;
-      const tag = target.tagName.toLowerCase();
-      return tag === 'input' || tag === 'textarea' || target.isContentEditable;
-    };
-
-    const handleKeyDown = (e: KeyboardEvent) => {
-      if (isTypingInField(e.target)) return;
-      const k = e.key.toLowerCase();
-      if (k === 'w' || e.key === 'ArrowUp') keysRef.current.w = true;
-      if (k === 's' || e.key === 'ArrowDown') keysRef.current.s = true;
-      if (k === 'a' || e.key === 'ArrowLeft') keysRef.current.a = true;
-      if (k === 'd' || e.key === 'ArrowRight') keysRef.current.d = true;
-      if (e.code === 'Space') {
-        keysRef.current.space = true;
-      }
-    };
-
-    const handleKeyUp = (e: KeyboardEvent) => {
-      const k = e.key.toLowerCase();
-      if (k === 'w' || e.key === 'ArrowUp') keysRef.current.w = false;
-      if (k === 's' || e.key === 'ArrowDown') keysRef.current.s = false;
-      if (k === 'a' || e.key === 'ArrowLeft') keysRef.current.a = false;
-      if (k === 'd' || e.key === 'ArrowRight') keysRef.current.d = false;
-      if (e.code === 'Space') keysRef.current.space = false;
-    };
-
-    // Touch D-Pad virtual key listener for iPad & Phone
-    const handleVirtualKey = (e: Event) => {
-      const detail = (e as CustomEvent<{ key: VirtualKeyName; pressed: boolean }>).detail;
-      if (!detail) return;
-      keysRef.current[detail.key] = detail.pressed;
-    };
-
-    const handleBlur = () => {
-      keysRef.current = { w: false, a: false, s: false, d: false, space: false };
-    };
-
-    window.addEventListener('keydown', handleKeyDown);
-    window.addEventListener('keyup', handleKeyUp);
-    window.addEventListener('virak-virtual-key', handleVirtualKey);
-    window.addEventListener('blur', handleBlur);
-    return () => {
-      window.removeEventListener('keydown', handleKeyDown);
-      window.removeEventListener('keyup', handleKeyUp);
-      window.removeEventListener('virak-virtual-key', handleVirtualKey);
-      window.removeEventListener('blur', handleBlur);
-    };
-  }, []);
 
   useFrame((state, rawDelta) => {
     const delta = Math.min(rawDelta, 0.05);
@@ -244,7 +96,6 @@ export function ExplorerCharacter({
     let vz = 0;
     let isMoving = false;
 
-    // Manual WASD / Arrow / Touch D-Pad movement overrides click-to-walk target
     if (inputX !== 0 || inputZ !== 0) {
       manualRoamRef.current = true;
       stuckTimerRef.current = 0;
@@ -266,7 +117,6 @@ export function ExplorerCharacter({
         vz = (dz / dist) * MOVE_SPEED * speedScale;
         isMoving = true;
 
-        // Stop auto-walk cleanly if blocked against a tree or building collider
         const actualHorizontalSpeed = Math.hypot(linvel.x, linvel.z);
         if (actualHorizontalSpeed < 0.75) {
           stuckTimerRef.current += delta;
@@ -285,7 +135,6 @@ export function ExplorerCharacter({
       stuckTimerRef.current = 0;
     }
 
-    // Soft island perimeter boundary guard
     const nextX = pos.x + vx * delta;
     const nextZ = pos.z + vz * delta;
     const radialDist = Math.hypot(nextX, nextZ);
@@ -299,15 +148,22 @@ export function ExplorerCharacter({
       }
     }
 
-    // Gentle jump when grounded
     let vy = linvel.y;
     const isGrounded = pos.y < 0.25 && Math.abs(linvel.y) < 0.35;
+    if (wasAirborneRef.current && isGrounded) {
+      wasAirborneRef.current = false;
+      soundService.playLand();
+    } else if (pos.y > 0.55 || linvel.y < -1.8) {
+      wasAirborneRef.current = true;
+    }
+
     if (keysRef.current.space && isGrounded) {
       vy = JUMP_VELOCITY;
       keysRef.current.space = false;
+      wasAirborneRef.current = true;
+      soundService.playJump();
     }
 
-    // Respawn safety if ever pushed below island
     if (pos.y < -6) {
       rb.setTranslation({ x: 0, y: 1.0, z: 5.5 }, true);
       rb.setLinvel({ x: 0, y: 0, z: 0 }, true);
@@ -315,15 +171,22 @@ export function ExplorerCharacter({
     }
 
     rb.setLinvel({ x: vx, y: vy, z: vz }, true);
-
-    // Update shared mutable position ref (no React re-render)
     characterPosRef.current.set(pos.x, Math.max(0, pos.y), pos.z);
 
-    // Smooth character rotation & limb walk cycle
     if (isMoving && (Math.abs(vx) > 0.05 || Math.abs(vz) > 0.05)) {
       const targetAngle = Math.atan2(vx, vz);
       facingAngleRef.current = dampAngle(facingAngleRef.current, targetAngle, 12, delta);
       walkCycleRef.current += delta * 12.5;
+
+      const currentStride = Math.floor(walkCycleRef.current / Math.PI);
+      if (
+        currentStride !== lastStrideRef.current &&
+        isGrounded &&
+        Math.hypot(linvel.x, linvel.z) > 0.55
+      ) {
+        lastStrideRef.current = currentStride;
+        soundService.playFootstep(currentStride);
+      }
 
       const swing = Math.sin(walkCycleRef.current);
       const bounce = Math.abs(Math.sin(walkCycleRef.current * 2)) * 0.07;
@@ -352,7 +215,6 @@ export function ExplorerCharacter({
       visualRef.current.rotation.y = facingAngleRef.current;
     }
 
-    // Responsive Camera Framing for Desktop, iPad, and Phone
     const profile = getResponsiveCameraProfile(state.size.width, state.size.height);
     const camAlpha = 1 - Math.exp(-3.4 * delta);
 
@@ -442,31 +304,26 @@ export function ExplorerCharacter({
       <CapsuleCollider args={[0.48, 0.42]} position={[0, 0.9, 0]} />
 
       <group ref={visualRef}>
-        {/* Ground Contact Shadow Disc */}
         <mesh rotation={[-Math.PI / 2, 0, 0]} position={[0, 0.02, 0]}>
           <circleGeometry args={[0.62, 20]} />
           <meshBasicMaterial color="#3d5a27" transparent opacity={0.34} />
         </mesh>
 
-        {/* Terracotta Coat Torso */}
         <mesh ref={charBodyRef} position={[0, 0.95, 0]} castShadow>
           <boxGeometry args={[0.85, 0.95, 0.55]} />
           <meshLambertMaterial color="#d3543a" />
         </mesh>
 
-        {/* Backpack Craft Satchel */}
         <mesh position={[0, 0.98, -0.34]} castShadow>
           <boxGeometry args={[0.62, 0.64, 0.24]} />
           <meshLambertMaterial color="#8c5a38" />
         </mesh>
 
-        {/* Head */}
         <group ref={charHeadRef} position={[0, 1.8, 0]}>
           <mesh castShadow>
             <boxGeometry args={[0.66, 0.66, 0.66]} />
             <meshLambertMaterial color="#ffdfbe" />
           </mesh>
-          {/* Eyes */}
           <mesh position={[-0.14, 0.04, 0.34]}>
             <boxGeometry args={[0.08, 0.1, 0.02]} />
             <meshBasicMaterial color="#241914" />
@@ -475,14 +332,12 @@ export function ExplorerCharacter({
             <boxGeometry args={[0.08, 0.1, 0.02]} />
             <meshBasicMaterial color="#241914" />
           </mesh>
-          {/* Forest Pine Explorer Cone Hat */}
           <mesh position={[0, 0.52, 0]} rotation={[0, Math.PI / 6, 0]} castShadow>
             <coneGeometry args={[0.62, 0.56, 6]} />
             <meshLambertMaterial color="#394f3e" />
           </mesh>
         </group>
 
-        {/* Legs */}
         <mesh ref={leftLegRef} position={[-0.23, 0.28, 0]} castShadow>
           <boxGeometry args={[0.28, 0.56, 0.28]} />
           <meshLambertMaterial color="#242d38" />
@@ -492,7 +347,6 @@ export function ExplorerCharacter({
           <meshLambertMaterial color="#242d38" />
         </mesh>
 
-        {/* Arms */}
         <mesh ref={leftArmRef} position={[-0.53, 0.92, 0]} castShadow>
           <boxGeometry args={[0.2, 0.62, 0.2]} />
           <meshLambertMaterial color="#d3543a" />

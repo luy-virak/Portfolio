@@ -2,8 +2,8 @@ import { useRef } from 'react';
 import { useFrame } from '@react-three/fiber';
 import { Html } from '@react-three/drei';
 import * as THREE from 'three';
-import { ActiveOverlay, LandmarkId } from '../../types';
-import { LANDMARK_POSITIONS } from '../../data/portfolioData';
+import { ActiveOverlay, LandmarkId } from '@shared/types/portfolio';
+import { LANDMARK_POSITIONS } from '@/config/world.config';
 
 interface LandmarkMarkersProps {
   characterPosRef: React.MutableRefObject<THREE.Vector3>;
@@ -80,7 +80,6 @@ function SingleDistanceMarker({
 
   return (
     <group>
-      {/* Subtle interactive ground ring in front of the landmark */}
       <mesh
         ref={ringRef}
         rotation={[-Math.PI / 2, 0, 0]}
@@ -94,9 +93,7 @@ function SingleDistanceMarker({
         <meshBasicMaterial color={pinColor} transparent opacity={0.48} />
       </mesh>
 
-      {/* Floating 3D Marker Group */}
       <group ref={groupRef} position={markerPos}>
-        {/* Tactile Parchment Distance Pill matching Screen 1 (Responsive for Phone/iPad/Desktop) */}
         {!isOverlayOpen && (
           <Html
             center
@@ -131,13 +128,11 @@ function SingleDistanceMarker({
               >
                 Click or [E] Open
               </span>
-              {/* Downward pointer notch */}
               <span className="absolute -bottom-2 left-1/2 -translate-x-1/2 w-3.5 h-3.5 rotate-45 bg-[#f7eedf] group-hover:bg-[#fff8ec] border-r-2 border-b-2 border-[#dfcbb4] group-hover:border-[#d3543a]" />
             </button>
           </Html>
         )}
 
-        {/* Low-Poly Rotating Diamond Anchor Pin */}
         <mesh
           ref={pinRef}
           position={[0, -1.45, 0]}

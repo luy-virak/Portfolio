@@ -1,9 +1,8 @@
-import { useCallback, useEffect, useState } from 'react';
 import { Compass, Home } from 'lucide-react';
-import { ActiveOverlay, LandmarkId } from '../../types';
-import { VirtualKeyName } from '../scene/ExplorerCharacter';
+import { ActiveOverlay, LandmarkId } from '@shared/types/portfolio';
+import { useHudKeycapState } from '@/hooks/useKeyboardControls';
 
-interface StitchHudProps {
+interface WorldHudProps {
   activeOverlay: ActiveOverlay;
   isExploring: boolean;
   onNavigateLandmark: (landmark: LandmarkId) => void;
@@ -11,71 +10,14 @@ interface StitchHudProps {
   onBackHome: () => void;
 }
 
-export function StitchHud({
+export function WorldHud({
   activeOverlay,
   isExploring,
   onNavigateLandmark,
   onExploreCenter,
   onBackHome,
-}: StitchHudProps) {
-  const [pressedKeys, setPressedKeys] = useState({
-    w: false,
-    a: false,
-    s: false,
-    d: false,
-    space: false,
-  });
-
-  // Dispatch virtual key state for touch D-Pad on iPad & Phone
-  const triggerVirtualKey = useCallback((key: VirtualKeyName, pressed: boolean) => {
-    setPressedKeys((prev) => (prev[key] === pressed ? prev : { ...prev, [key]: pressed }));
-    window.dispatchEvent(
-      new CustomEvent('virak-virtual-key', {
-        detail: { key, pressed },
-      })
-    );
-  }, []);
-
-  // Visual keycap highlight feedback for physical keyboards
-  useEffect(() => {
-    const isTypingInField = (target: EventTarget | null) => {
-      if (!(target instanceof HTMLElement)) return false;
-      const tag = target.tagName.toLowerCase();
-      return tag === 'input' || tag === 'textarea' || target.isContentEditable;
-    };
-
-    const onDown = (e: KeyboardEvent) => {
-      if (isTypingInField(e.target)) return;
-      const k = e.key.toLowerCase();
-      if (k === 'w' || e.key === 'ArrowUp') setPressedKeys((p) => (p.w ? p : { ...p, w: true }));
-      if (k === 'a' || e.key === 'ArrowLeft') setPressedKeys((p) => (p.a ? p : { ...p, a: true }));
-      if (k === 's' || e.key === 'ArrowDown') setPressedKeys((p) => (p.s ? p : { ...p, s: true }));
-      if (k === 'd' || e.key === 'ArrowRight') setPressedKeys((p) => (p.d ? p : { ...p, d: true }));
-      if (e.code === 'Space') setPressedKeys((p) => (p.space ? p : { ...p, space: true }));
-    };
-
-    const onUp = (e: KeyboardEvent) => {
-      const k = e.key.toLowerCase();
-      if (k === 'w' || e.key === 'ArrowUp') setPressedKeys((p) => (!p.w ? p : { ...p, w: false }));
-      if (k === 'a' || e.key === 'ArrowLeft') setPressedKeys((p) => (!p.a ? p : { ...p, a: false }));
-      if (k === 's' || e.key === 'ArrowDown') setPressedKeys((p) => (!p.s ? p : { ...p, s: false }));
-      if (k === 'd' || e.key === 'ArrowRight') setPressedKeys((p) => (!p.d ? p : { ...p, d: false }));
-      if (e.code === 'Space') setPressedKeys((p) => (!p.space ? p : { ...p, space: false }));
-    };
-
-    const onBlur = () =>
-      setPressedKeys({ w: false, a: false, s: false, d: false, space: false });
-
-    window.addEventListener('keydown', onDown);
-    window.addEventListener('keyup', onUp);
-    window.addEventListener('blur', onBlur);
-    return () => {
-      window.removeEventListener('keydown', onDown);
-      window.removeEventListener('keyup', onUp);
-      window.removeEventListener('blur', onBlur);
-    };
-  }, []);
-
+}: WorldHudProps) {
+  const { pressedKeys, triggerVirtualKey } = useHudKeycapState();
   const isModalDimmed = activeOverlay !== 'none';
 
   return (
@@ -107,9 +49,7 @@ export function StitchHud({
       {/* BOTTOM PERIMETER DOCK */}
       <div className="w-full relative pb-0.5 sm:pb-2 [@media(max-height:520px)]:pb-0 flex flex-col items-center">
         <div className="w-full relative min-h-[44px] flex items-end justify-center">
-          {/* Bottom-Left Touch & Keyboard Inverted-T WASD + SPACE Keycap Pad
-              - On Home (!isExploring): only shown on wide xl (>=1280px) tall viewports so it never collides with the 4 landmark buttons on rotated phones or tablets
-              - In Explore Mode (isExploring): shown on all devices (scaled neatly on short landscape phones) */}
+          {/* Bottom-Left Touch & Keyboard Inverted-T WASD + SPACE Keycap Pad */}
           <div
             className={`absolute left-0 bottom-0 flex-col items-center px-3 pt-2.5 pb-3 sm:px-4 sm:pt-3.5 sm:pb-4 rounded-2xl wasd-badge pointer-events-auto touch-none select-none origin-bottom-left ${
               isExploring
@@ -117,7 +57,6 @@ export function StitchHud({
                 : 'hidden xl:flex [@media(max-height:560px)]:!hidden'
             }`}
           >
-            {/* Top Row: W */}
             <button
               type="button"
               aria-label="Move Forward"
@@ -135,7 +74,6 @@ export function StitchHud({
               W
             </button>
 
-            {/* Middle Row: A S D */}
             <div className="flex items-center gap-1.5 mb-2">
               {(['a', 's', 'd'] as const).map((k) => (
                 <button
@@ -158,7 +96,6 @@ export function StitchHud({
               ))}
             </div>
 
-            {/* Bottom Row: SPACE */}
             <button
               type="button"
               aria-label="Jump"
@@ -177,7 +114,7 @@ export function StitchHud({
             </button>
           </div>
 
-          {/* Bottom-Center Torn-Paper Landmark Navigation Buttons (Hidden in Explore Mode) */}
+          {/* Bottom-Center Torn-Paper Landmark Navigation Buttons */}
           {!isExploring && (
             <nav
               aria-label="Diorama Landmarks"
@@ -257,7 +194,7 @@ export function StitchHud({
             </nav>
           )}
 
-          {/* Bottom-Right "Back Home" Button (Shown in Explore Mode) */}
+          {/* Bottom-Right "Back Home" Button */}
           {isExploring && (
             <button
               type="button"

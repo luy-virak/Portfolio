@@ -1,4 +1,15 @@
-node_modules
-dist
+# Dependencies & build output
+node_modules/
+dist/
+
+# TypeScript incremental caches
+*.tsbuildinfo
+
+# Cloudflare Wrangler local state
+.wrangler/
+.dev.vars
+
+# Editor & OS metadata
 .DS_Store
+Thumbs.db
 *.local

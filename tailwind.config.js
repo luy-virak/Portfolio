@@ -31,6 +31,7 @@ export default {
         'tertiary': '#276375',
       },
       fontFamily: {
+        poster: ['Fredoka', 'Epilogue', 'sans-serif'],
         headline: ['Epilogue', 'sans-serif'],
         body: ['DM Sans', 'sans-serif'],
         mono: ['Space Mono', 'monospace'],

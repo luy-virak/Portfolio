@@ -1,14 +1,15 @@
 import { Suspense, useCallback, useEffect, useRef, useState } from 'react';
 import { Canvas } from '@react-three/fiber';
 import * as THREE from 'three';
-import { ActiveOverlay, LandmarkId } from './types';
-import { LANDMARK_POSITIONS } from './data/portfolioData';
-import { DioramaWorld } from './components/scene/DioramaWorld';
-import { StitchHud } from './components/hud/StitchHud';
-import { WorkShowcaseModal } from './components/hud/WorkShowcaseModal';
-import { AboutSkillsCard } from './components/hud/AboutSkillsCard';
-import { ContactDrawer } from './components/hud/ContactDrawer';
-import { ExperienceModal } from './components/hud/ExperienceModal';
+import { ActiveOverlay, LandmarkId } from '@shared/types/portfolio';
+import { LANDMARK_POSITIONS } from '@/config/world.config';
+import { WorldHud } from '@/components/hud/WorldHud';
+import { AboutModal } from '@/features/about/AboutModal';
+import { ContactModal } from '@/features/contact/ContactModal';
+import { ExperienceModal } from '@/features/experience/ExperienceModal';
+import { WorkModal } from '@/features/work/WorkModal';
+import { DioramaWorld } from '@/scene/DioramaWorld';
+import { soundService } from '@/services/sound.service';
 
 export default function App() {
   const [activeOverlay, setActiveOverlay] = useState<ActiveOverlay>('none');
@@ -49,7 +50,6 @@ export default function App() {
     setWalkTarget([0, 0, 5.5]);
   }, []);
 
-  // Poll proximity at 5Hz so HUD can show diegetic "[E] Inspect" prompt near buildings
   useEffect(() => {
     const interval = window.setInterval(() => {
       const p = characterPosRef.current;
@@ -80,7 +80,6 @@ export default function App() {
     return () => window.clearInterval(interval);
   }, []);
 
-  // Global ESC to dismiss overlays & [E] to open nearby landmark
   useEffect(() => {
     const isTypingInField = (target: EventTarget | null) => {
       if (!(target instanceof HTMLElement)) return false;
@@ -89,18 +88,36 @@ export default function App() {
     };
 
     const onKeyDown = (e: KeyboardEvent) => {
+      soundService.unlock();
       if (e.key === 'Escape') {
+        if (activeOverlay !== 'none') {
+          soundService.playClick();
+        }
         setActiveOverlay('none');
         return;
       }
       if (isTypingInField(e.target)) return;
       if (e.key.toLowerCase() === 'e' && nearbyLandmark && activeOverlay === 'none') {
+        soundService.playClick();
         setActiveOverlay(nearbyLandmark);
       }
     };
 
+    const onPointerDownCapture = (e: PointerEvent) => {
+      soundService.unlock();
+      if (!(e.target instanceof Element)) return;
+      const interactive = e.target.closest('button, a, [role="button"], select, summary');
+      if (interactive) {
+        soundService.playClick();
+      }
+    };
+
     window.addEventListener('keydown', onKeyDown);
-    return () => window.removeEventListener('keydown', onKeyDown);
+    window.addEventListener('pointerdown', onPointerDownCapture, { capture: true });
+    return () => {
+      window.removeEventListener('keydown', onKeyDown);
+      window.removeEventListener('pointerdown', onPointerDownCapture, { capture: true });
+    };
   }, [nearbyLandmark, activeOverlay]);
 
   const isTouchOrMobile =
@@ -139,14 +156,13 @@ export default function App() {
               isExploring={isExploring}
               hasManualWalk={hasManualWalk}
               onSelectLandmark={handleNavigateLandmark}
-              cameraResetSignal={0}
             />
           </Canvas>
         </Suspense>
       </div>
 
-      {/* Layer 1: Stitch Screen 1 Torn-Paper & Keycap Perimeter HUD */}
-      <StitchHud
+      {/* Layer 1: Virak's World Perimeter HUD */}
+      <WorldHud
         activeOverlay={activeOverlay}
         isExploring={isExploring}
         onNavigateLandmark={handleNavigateLandmark}
@@ -154,7 +170,7 @@ export default function App() {
         onBackHome={handleBackHome}
       />
 
-      {/* Layer 2: Stitch Matching Overlay Screens */}
+      {/* Layer 2: Vintage Taped Paper Poster Modals */}
       {activeOverlay === 'experience' && (
         <ExperienceModal
           onClose={() => setActiveOverlay('none')}
@@ -163,21 +179,21 @@ export default function App() {
       )}
 
       {activeOverlay === 'work' && (
-        <WorkShowcaseModal
+        <WorkModal
           onClose={() => setActiveOverlay('none')}
           onJumpToContact={() => handleNavigateLandmark('contact')}
         />
       )}
 
       {activeOverlay === 'about' && (
-        <AboutSkillsCard
+        <AboutModal
           onClose={() => setActiveOverlay('none')}
           onExploreExperience={() => handleNavigateLandmark('experience')}
         />
       )}
 
       {activeOverlay === 'contact' && (
-        <ContactDrawer onClose={() => setActiveOverlay('none')} />
+        <ContactModal onClose={() => setActiveOverlay('none')} />
       )}
     </div>
   );
