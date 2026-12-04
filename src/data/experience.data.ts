@@ -2,51 +2,46 @@ import { ExperienceItem } from '@shared/types/portfolio';
 
 export const JOB_EXPERIENCES: ExperienceItem[] = [
   {
-    id: 'senior-creative-3d-engineer',
-    indexTag: 'ROLE // 01',
-    period: '2024 — PRESENT',
-    role: 'Senior Creative Technologist & 3D Web Engineer',
-    company: 'Atelier Spatial Studio',
-    location: 'Phnom Penh · Hybrid',
-    badge: 'CURRENT',
-    summary:
-      'Leading interactive 3D web experiences, spatial product configurators, and game-inspired React design systems running smoothly across desktop and mobile GPUs.',
-    highlights: [
-      'Architected React Three Fiber + Rapier physics scenes sustaining 60 FPS under <2ms CPU frame budgets.',
-      'Built shared Tailwind & design-token HUD libraries bridging 2D UI accessibility with 3D WebGL viewports.',
-    ],
-    techStack: ['React Three Fiber', 'TypeScript', 'Rapier', 'GLSL', 'Tailwind CSS'],
-  },
-  {
-    id: 'fullstack-frontend-engineer',
-    indexTag: 'ROLE // 02',
-    period: '2022 — 2024',
-    role: 'Full-Stack & Interactive UI Engineer',
-    company: 'Mekong Digital Systems',
+    id: 'cadt-software-engineering',
+    period: '2023 — PRESENT',
+    role: 'B.Sc. in Computer Science (Software Engineering)',
+    company: 'Cambodia Academy of Digital Technology (CADT)',
     location: 'Phnom Penh, Cambodia',
-    badge: 'FULL-TIME',
     summary:
-      'Engineered real-time collaborative web platforms, low-latency WebSocket dashboards, and high-craft interactive marketing experiences.',
+      'Pursuing a Bachelor’s degree specializing in Software Engineering—combining strong computer science fundamentals with hands-on full-stack web, mobile, and applied AI software projects.',
     highlights: [
-      'Delivered 15+ production React & Next.js web applications with Node.js and PostgreSQL backends.',
-      'Reduced initial bundle load by 42% through code-splitting, asset compression, and instanced WebGL geometry.',
+      'Engineered end-to-end web and desktop software including bilingual POS systems, RESTful FastAPI services, and interactive Three.js 3D experiences.',
+      'Conducted applied AI and Quantum Machine Learning experiments (NLP multi-label classification, QSVM, and QCNN).',
     ],
-    techStack: ['React', 'Next.js', 'Node.js', 'PostgreSQL', 'WebSockets'],
+    techStack: ['React.js', 'TypeScript', 'Python', 'FastAPI', 'Flutter', 'Three.js'],
   },
   {
-    id: 'creative-frontend-developer',
-    indexTag: 'ROLE // 03',
-    period: '2020 — 2022',
-    role: 'Frontend & Motion Developer',
-    company: 'Crafted Web Collective',
-    location: 'Remote',
-    badge: 'FOUNDATION',
+    id: 'fullstack-pos-developer',
+    period: '2024 — PRESENT',
+    role: 'Full-Stack & Offline-First Application Builder',
+    company: 'Brudus Café & Pharmacy Banan Projects',
+    location: 'Phnom Penh · Independent',
     summary:
-      'Crafted bespoke editorial websites, interactive Canvas/Three.js micro-sites, and component libraries for design-led startups.',
+      'Designed and shipped real-world point-of-sale and operational platforms tailored for Cambodian retail and café workflows.',
     highlights: [
-      'Translated Figma & Stitch prototypes into pixel-accurate responsive interfaces with tactile micro-interactions.',
-      'Created reusable Three.js scene templates and custom post-processing transitions.',
+      'Built Brudus Café POS with bilingual Khmer/English ordering, real-time kitchen tickets, and daily sales analytics.',
+      'Delivered Pharmacy Banan POS running 100% offline with instant QR/barcode scanning, batch expiry tracking, and receipt printing.',
     ],
-    techStack: ['Three.js', 'TypeScript', 'Vite', 'CSS Architecture', 'Figma'],
+    techStack: ['React.js', 'TypeScript', 'Firebase', 'REST APIs', 'Cloudflare Pages'],
+  },
+  {
+    id: 'creative-web-ai-workflow',
+    period: '2024 — PRESENT',
+    role: 'Interactive 3D Web & AI-Assisted Engineering',
+    company: 'Personal & Collaborative Builds',
+    location: 'Phnom Penh, Cambodia',
+    summary:
+      'Crafting responsive, playful web applications backed by automated GitHub Actions CI/CD pipelines and modern AI-assisted development workflows.',
+    highlights: [
+      'Created Virak’s World—a 60fps 3D miniature planet portfolio with procedural textures, spherical collision physics, and Cloudflare Workers Edge API.',
+      'Streamlined prototyping, debugging, refactoring, and UI design using Figma, Google Stitch, and AI coding agents.',
+    ],
+    techStack: ['Three.js', 'WebGL', 'GitHub Actions', 'Figma', 'Cloudflare Workers'],
   },
 ];
+

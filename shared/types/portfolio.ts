@@ -1,10 +1,10 @@
-export type LandmarkId = 'about' | 'experience' | 'work' | 'contact';
+export type ZoneId = 'about' | 'experience' | 'work' | 'contact';
 
-export type ActiveOverlay = 'none' | LandmarkId;
+export type AppMode = 'landing' | 'explore' | 'scrapbook';
 
-export type VirtualKeyName = 'w' | 'a' | 's' | 'd' | 'space';
+export type ControlKeyCode = 'KeyW' | 'KeyA' | 'KeyS' | 'KeyD' | 'Space';
 
-export type ProjectCategory = 'All' | '3D WebGL' | 'Full-Stack' | 'Interactive UI';
+export type ProjectCategory = 'All' | '3D WebGL' | 'Full-Stack' | 'AI / ML';
 
 export type TechIconKey =
   | 'react'
@@ -34,36 +34,42 @@ export type TechIconKey =
   | 'chatgpt'
   | 'ai-agents';
 
-export interface TechStackCategory {
-  category: string;
-  items: { name: string; icon: TechIconKey }[];
+export interface TechStackItem {
+  name: string;
+  icon: TechIconKey;
 }
 
-export interface PortfolioProject {
+export interface TechStackCategory {
+  category: string;
+  items: TechStackItem[];
+}
+
+export interface ScrapbookProject {
   id: string;
   indexTag: string;
   category: Exclude<ProjectCategory, 'All'>;
-  domainBadge: string;
   title: string;
   subtitle: string;
-  description: string;
   metrics: string;
-  accentColor: string;
-  previewType: 'biome' | 'navigator' | 'telegraph' | 'shader';
-  techStack: string[];
-  demoUrl: string;
+  tags: string[];
+  description: string;
   sourceUrl: string;
 }
 
 export interface ExperienceItem {
   id: string;
-  indexTag: string;
   period: string;
   role: string;
   company: string;
   location: string;
-  badge: string;
   summary: string;
   highlights: string[];
   techStack: string[];
+}
+
+export interface ZoneMeta {
+  id: ZoneId;
+  eyebrow: string;
+  title: string;
+  summary: string;
 }

@@ -1,59 +1,66 @@
-import { PortfolioProject, ProjectCategory } from '@shared/types/portfolio';
+import { ProjectCategory, ScrapbookProject } from '@shared/types/portfolio';
 
-export const PROJECT_CATEGORIES: ProjectCategory[] = [
-  'All',
-  '3D WebGL',
-  'Full-Stack',
-  'Interactive UI',
-];
+export const PROJECT_CATEGORIES: ProjectCategory[] = ['All', '3D WebGL', 'Full-Stack', 'AI / ML'];
 
-export const PORTFOLIO_PROJECTS: PortfolioProject[] = [
+export const SCRAPBOOK_PROJECTS: ScrapbookProject[] = [
   {
-    id: 'procedural-miniature-biome',
+    id: 'viraks-world',
     indexTag: '#01',
     category: '3D WebGL',
-    domainBadge: 'WEBGL // R3F',
-    title: 'Procedural Miniature Biome',
-    subtitle: 'Interactive Voxel & Low-Poly Terrarium Engine',
+    title: "Virak's World",
+    subtitle: 'Interactive 3D Miniature Planet & Full-Stack Portfolio',
+    metrics: '60 FPS · Three.js + Cloudflare Workers',
+    tags: ['Three.js', 'WebGL', 'TypeScript', 'Cloudflare Workers'],
     description:
-      'Real-time procedural island generator with Rapier rigid-body physics, custom atmospheric fog shaders, dynamic day/night sun arcs, and spatial WebAudio foliage synthesis locked at 60 FPS.',
-    metrics: '60 FPS · 1.8ms Draw',
-    accentColor: '#2d587b',
-    previewType: 'biome',
-    techStack: ['React Three Fiber', 'Rapier Physics', 'GLSL Shaders', 'TypeScript'],
-    demoUrl: '#biome-demo',
+      'An interactive 3D miniature planet portfolio with handcrafted papercraft aesthetics, spherical collision physics, dynamic sun-following lighting, cutting-mat rip intro, and vintage paper modals.',
     sourceUrl: 'https://github.com/luy-virak',
   },
   {
-    id: 'tactile-spatial-navigator',
+    id: 'brudus-cafe-pos',
     indexTag: '#02',
-    category: 'Interactive UI',
-    domainBadge: 'SPATIAL HUD // UI',
-    title: 'Tactile Craft HUD System',
-    subtitle: 'Diegetic Game-Inspired Design System for Web Worlds',
+    category: 'Full-Stack',
+    title: 'Brudus Café POS',
+    subtitle: 'Bilingual Khmer/English Real-Time Café Ordering Platform',
+    metrics: 'Real-Time Sync · Khmer & EN',
+    tags: ['React.js', 'Khmer / EN', 'Firebase', 'Real-Time POS'],
     description:
-      'Composable React + Tailwind interface toolkit pairing torn-parchment physical craft affordances, mechanical keyboard telemetry, and billboarded 3D waypoint markers over WebGL viewports.',
-    metrics: 'Zero Layout Shift · A11y',
-    accentColor: '#2b4c3f',
-    previewType: 'navigator',
-    techStack: ['React 18', 'TypeScript', 'Tailwind CSS', 'Drei'],
-    demoUrl: '#hud-demo',
+      'Bilingual Khmer/English real-time ordering and point-of-sale web application designed for fast café workflows, live kitchen tickets, and daily sales analytics.',
     sourceUrl: 'https://github.com/luy-virak',
   },
   {
-    id: 'telegraph-realtime-studio',
+    id: 'pharmacy-banan-pos',
     indexTag: '#03',
     category: 'Full-Stack',
-    domainBadge: 'PROTOCOL // SYNC',
-    title: 'Telegraph Multiplayer Studio',
-    subtitle: 'Low-Latency Collaborative Canvas & Audio Dispatch',
+    title: 'Pharmacy Banan POS',
+    subtitle: '100% Offline Desktop Point-of-Sale & Inventory Suite',
+    metrics: '100% Offline · QR & Barcode',
+    tags: ['100% Offline', 'QR / Barcode', 'Inventory', 'Receipts'],
     description:
-      'Distributed collaborative workspace combining WebSocket state synchronization, synthesized tactile Morse & spatial audio cues, and persistent PostgreSQL room snapshots.',
-    metrics: '< 28ms Sync Latency',
-    accentColor: '#c45e22',
-    previewType: 'telegraph',
-    techStack: ['FastAPI', 'WebSockets', 'Firebase', 'TypeScript'],
-    demoUrl: '#telegraph-demo',
+      'Reliable 100% offline desktop point-of-sale and inventory management system featuring instant QR/barcode scanning, batch expiry tracking, and receipt printing.',
+    sourceUrl: 'https://github.com/luy-virak',
+  },
+  {
+    id: 'movie-genre-nlp',
+    indexTag: '#04',
+    category: 'AI / ML',
+    title: 'Movie Genre NLP Predictor',
+    subtitle: 'Multi-Label Plot Synopsis Classifier & FastAPI Service',
+    metrics: 'Low-Latency FastAPI · Multi-Label NLP',
+    tags: ['FastAPI', 'React.js', 'Python', 'NLP'],
+    description:
+      'End-to-end machine learning pipeline that predicts multi-label movie genres from plot synopses, served via a low-latency FastAPI backend and interactive React UI.',
+    sourceUrl: 'https://github.com/luy-virak',
+  },
+  {
+    id: 'quantum-ml-research',
+    indexTag: '#05',
+    category: 'AI / ML',
+    title: 'Quantum Machine Learning Research',
+    subtitle: 'Hybrid Classical-Quantum Classification Benchmarks',
+    metrics: 'QSVM & QCNN · PennyLane / Qiskit',
+    tags: ['PennyLane', 'Qiskit', 'QSVM / QCNN', 'Python'],
+    description:
+      'Experimental research exploring Quantum Support Vector Machines (QSVM) and Quantum Convolutional Neural Networks (QCNN) for hybrid classical-quantum classification.',
     sourceUrl: 'https://github.com/luy-virak',
   },
 ];
