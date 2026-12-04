@@ -106,25 +106,18 @@ export function ExploreHud({
     >
       {/* Top Bar: Zero-overlap responsive header for Phone, iPad & Desktop */}
       <div className="relative flex flex-col items-center w-full gap-2 sm:gap-0">
-        {/* Mobile compact header row (left: YOU'RE AT, right: Virak's World) */}
-        <div className="w-full flex items-center justify-between sm:block">
-          <div className="sm:absolute sm:left-0 sm:top-0 pointer-events-none">
-            <div className="text-[9px] sm:text-[10px] font-extrabold tracking-[0.18em] uppercase text-[#1A4A53]/75">
-              YOU&apos;RE AT
-            </div>
-            <div className="font-headline text-sm sm:text-xl font-extrabold text-[#1D2A2C] leading-tight">
-              {locationLabel}
-            </div>
+        <div className="w-full sm:w-auto sm:absolute sm:left-0 sm:top-0 pointer-events-none">
+          <div className="text-[9px] sm:text-[10px] font-extrabold tracking-[0.18em] uppercase text-[#1A4A53]/75">
+            YOU&apos;RE AT
           </div>
-
-          <div className="sm:text-center font-headline text-xl sm:text-3xl font-extrabold title-stroke tracking-[-0.02em] select-none">
-            Virak’s World
+          <div className="font-headline text-sm sm:text-xl font-extrabold text-[#1D2A2C] leading-tight">
+            {locationLabel}
           </div>
         </div>
 
         {/* 4 Torn-Paper Nav Pills */}
         <nav
-          className="sm:mt-2 flex flex-wrap items-center justify-center gap-1.5 sm:gap-2 pointer-events-auto"
+          className="flex flex-wrap items-center justify-center gap-1.5 sm:gap-2 pointer-events-auto"
           aria-label="Explore navigation"
         >
           {NAV_ITEMS.map((item) => {
@@ -186,14 +179,6 @@ export function ExploreHud({
               className="torn-strip-btn bg-[#ecd18d] text-[#214e41] px-4 py-2 text-xs font-extrabold flex items-center gap-1 cursor-pointer"
             >
               <span>Read more</span>
-              <span>&gt;</span>
-            </button>
-            <button
-              type="button"
-              onClick={onCloseCard}
-              className="torn-strip-btn bg-[#e3d5b8] text-[#214e41] px-4 py-2 text-xs font-extrabold flex items-center gap-1 cursor-pointer"
-            >
-              <span>Keep wandering</span>
               <span>&gt;</span>
             </button>
           </div>
